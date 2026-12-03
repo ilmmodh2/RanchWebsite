@@ -373,13 +373,35 @@ document.addEventListener('DOMContentLoaded', () => {
     errorSummary.hidden = true;
     bookingForm.querySelector('.form-actions').prepend(errorSummary);
 
+    // Email: a real-looking address ending in a proper domain (.com, .net, .org, .edu, .co.uk ...)
+    var EMAIL_RE = /^[A-Za-z0-9._%+'-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+    var BAD_ENDINGS = { con: 'com', cmo: 'com', ocm: 'com', vom: 'com', xom: 'com', comm: 'com', coom: 'com', nte: 'net', ner: 'net', ogr: 'org', orh: 'org' };
+    var DOMAIN_FIXES = {
+        'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmaill.com': 'gmail.com',
+        'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.co': 'yahoo.com',
+        'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com',
+        'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com',
+        'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com', 'icoud.com': 'icloud.com'
+    };
+    function checkEmail(v) {
+        if (!EMAIL_RE.test(v) || /\.\./.test(v) || /^\.|\.@/.test(v)) {
+            return 'Please enter a valid email address that ends in a domain, like name@gmail.com.';
+        }
+        var at = v.lastIndexOf('@');
+        var domain = v.slice(at + 1).toLowerCase();
+        var tld = domain.split('.').pop();
+        var fix = DOMAIN_FIXES[domain] || (BAD_ENDINGS[tld] ? domain.slice(0, -tld.length) + BAD_ENDINGS[tld] : '');
+        if (fix) return 'Please check the ending of your email. Did you mean ' + v.slice(0, at + 1) + fix + '?';
+        return '';
+    }
+
     var fieldRules = [
         { id: 'guests', label: 'Number of guests', msg: 'Please select the number of guests.' },
         { id: 'eventType', label: 'Booking type', msg: 'Please select a booking type.' },
         { id: 'firstName', label: 'First name', msg: 'Please enter your first name.' },
         { id: 'lastName', label: 'Last name', msg: 'Please enter your last name.' },
         { id: 'email', label: 'Email address', msg: 'Please enter your email address.',
-          check: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Please enter a valid email address, like name@example.com.'; } },
+          check: checkEmail },
         { id: 'phone', label: 'Phone number', msg: 'Please enter your phone number.',
           check: function (v) { return v.replace(/\D/g, '').length >= 10 ? '' : 'Please enter a full phone number, including area code.'; } },
         { id: 'message', label: 'Special requests or questions', msg: 'Please tell us a little about your trip.',
