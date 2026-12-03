@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Photo Gallery | Ranch 105 — Beaumont, Texas</title>
+    <link rel="preload" as="image" href="ranch105-logo-mark.png">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="gallery.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500&family=Rethink+Sans:wght@400..600&display=swap" rel="stylesheet">
 </head>
 <body class="gallery-page">
 
@@ -18,7 +19,7 @@
         <div class="nav-links">
             <a href="index.html#amenities">Amenities</a>
             <a href="gallery.html" class="active-link">Gallery</a>
-            <a href="index.html#weddings">Weddings</a>
+            <a href="weddings.html">Weddings</a>
             <a href="index.html#details">Details</a>
             <a href="faq.html">FAQ</a>
             <a href="booking.html" class="nav-book-btn">Book Now</a>
@@ -34,7 +35,7 @@
     <div class="mobile-menu" id="mobileMenu">
         <a href="index.html#amenities">Amenities</a>
         <a href="gallery.html">Gallery</a>
-        <a href="index.html#weddings">Weddings</a>
+        <a href="weddings.html">Weddings</a>
         <a href="index.html#details">Details</a>
         <a href="faq.html">FAQ</a>
         <a href="booking.html" class="nav-book-btn">Book Now</a>
@@ -196,7 +197,7 @@
             <div class="footer-links">
                 <a href="index.html">Home</a>
                 <a href="gallery.html">Gallery</a>
-                <a href="index.html#weddings">Weddings</a>
+                <a href="weddings.html">Weddings</a>
                 <a href="faq.html">FAQ</a>
                 <a href="booking.html">Book</a>
             </div>
@@ -212,6 +213,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="gallery.js"></script>
+    <script src="motion.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

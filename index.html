@@ -4,12 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranch 105 | Your Private Resort in Beaumont, Texas</title>
+    <link rel="preload" as="image" href="ranch105-logo-mark.png">
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500&family=Rethink+Sans:wght@400..600&display=swap" rel="stylesheet">
+    <script>
+        /* Landing curtain plays once per visit and never under reduced motion. */
+        try {
+            if (sessionStorage.getItem('r105-landed') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('hf-landed');
+            }
+        } catch (e) {}
+    </script>
 </head>
 <body>
+    <!-- Landing curtain: drawn by CSS from the first paint, lifted by motion.js -->
+    <div class="hf-curtain" aria-hidden="true">
+        <div class="hf-curtain-mark">
+            <span class="hf-curtain-petal hf-curtain-house"></span>
+            <span class="hf-curtain-name"><span>Ranch 105</span></span>
+        </div>
+        <span class="hf-curtain-line"></span>
+    </div>
 
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
@@ -17,7 +34,7 @@
         <div class="nav-links">
             <a href="#amenities">Amenities</a>
             <a href="gallery.html">Gallery</a>
-            <a href="#weddings">Weddings</a>
+            <a href="weddings.html">Weddings</a>
             <a href="#details">Details</a>
             <a href="faq.html">FAQ</a>
             <a href="booking.html" class="nav-book-btn">Book Now</a>
@@ -33,7 +50,7 @@
     <div class="mobile-menu" id="mobileMenu">
         <a href="#amenities">Amenities</a>
         <a href="gallery.html">Gallery</a>
-        <a href="#weddings">Weddings</a>
+        <a href="weddings.html">Weddings</a>
         <a href="#details">Details</a>
         <a href="faq.html">FAQ</a>
         <a href="booking.html" class="nav-book-btn">Book Now</a>
@@ -109,174 +126,43 @@
             <h2 class="section-title">Resort-Level Amenities</h2>
         </div>
 
-        <div class="amenities-grid">
-            <div class="amenity-card" data-speed="0.9">
-                <div class="amenity-icon">
-                    <!-- Lazy River: inner tube (donut) + wave lines -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <ellipse cx="32" cy="28" rx="18" ry="12" stroke="currentColor" stroke-width="2.5"/>
-                        <ellipse cx="32" cy="28" rx="9" ry="5.5" stroke="currentColor" stroke-width="2.5"/>
-                        <path d="M10 44 Q16 40 22 44 Q28 48 34 44 Q40 40 46 44 Q52 48 54 44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M14 52 Q20 48 26 52 Q32 56 38 52 Q44 48 50 52" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-                    </svg>
-                </div>
-                <h3>Lazy River</h3>
-                <p>Float along your private lazy river — the crown jewel of Ranch 105. Pure relaxation on demand.</p>
+        <div class="amenity-groups">
+            <div class="amenity-group">
+                <h3>The grounds</h3>
+                <ul>
+                    <li>200 acres</li>
+                    <li>Lazy river</li>
+                    <li>Hot tub</li>
+                    <li>Putting green</li>
+                    <li>Fishing pond</li>
+                </ul>
             </div>
-
-            <div class="amenity-card" data-speed="1.1">
-                <div class="amenity-icon">
-                    <!-- Hot Tub: side view tub with wavy water, bubbles in water, wavy steam -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <path d="M10 32 L10 52 Q10 56 14 56 L50 56 Q54 56 54 52 L54 32 Z" stroke="currentColor" stroke-width="2.5"/>
-                        <path d="M10 40 Q16 36 22 40 Q28 44 34 40 Q40 36 46 40 Q52 44 54 40" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="20" cy="48" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="32" cy="50" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="44" cy="47" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M20 27 Q18 22 20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
-                        <path d="M32 25 Q29 18 31 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
-                        <path d="M44 28 Q42 24 43 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
-                    </svg>
-                </div>
-                <h3>Hot Tub</h3>
-                <p>Unwind under the Texas stars in the hot tub after a long day of adventure.</p>
+            <div class="amenity-group">
+                <h3>Sports courts</h3>
+                <ul>
+                    <li>Basketball</li>
+                    <li>Pickleball</li>
+                    <li>Tennis</li>
+                    <li>Sand volleyball</li>
+                </ul>
             </div>
-
-            <div class="amenity-card" data-speed="0.95">
-                <div class="amenity-icon">
-                    <!-- Basketball: ball with seam lines + backboard + hoop -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <rect x="22" y="8" width="20" height="13" rx="1" stroke="currentColor" stroke-width="2.5"/>
-                        <line x1="24" y1="21" x2="24" y2="26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="40" y1="21" x2="40" y2="26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="22" y1="26" x2="42" y2="26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <circle cx="32" cy="44" r="16" stroke="currentColor" stroke-width="2.5"/>
-                        <path d="M32 28 C22 34 22 54 32 60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M32 28 C42 34 42 54 32 60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="16" y1="44" x2="48" y2="44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Basketball Court</h3>
-                <p>Full court ready for pickup games, tournaments, and family competitions.</p>
+            <div class="amenity-group">
+                <h3>Kitchens &amp; cooking</h3>
+                <ul>
+                    <li>Indoor kitchen with Thermador appliances</li>
+                    <li>Outdoor kitchen</li>
+                    <li>Flat-top griddle</li>
+                    <li>Grill</li>
+                    <li>Pizza oven</li>
+                </ul>
             </div>
-
-            <div class="amenity-card" data-speed="1.05">
-                <div class="amenity-icon">
-                    <!-- Tennis: racket with strings + small ball -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <ellipse cx="32" cy="24" rx="14" ry="17" stroke="currentColor" stroke-width="2.5"/>
-                        <line x1="22" y1="17" x2="42" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="20" y1="24" x2="44" y2="24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="22" y1="31" x2="42" y2="31" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="26" y1="9" x2="26" y2="40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="32" y1="8" x2="32" y2="41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="38" y1="9" x2="38" y2="40" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="32" y1="41" x2="32" y2="57" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-                        <circle cx="48" cy="50" r="5" stroke="currentColor" stroke-width="2"/>
-                        <path d="M44 48 Q48 50 52 48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Tennis Court</h3>
-                <p>Serve up some fun on the private tennis court surrounded by open ranch views.</p>
-            </div>
-
-            <div class="amenity-card" data-speed="0.92">
-                <div class="amenity-icon">
-                    <!-- Pickleball: paddle with holes + ball -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <rect x="18" y="8" width="28" height="36" rx="9" stroke="currentColor" stroke-width="2.5"/>
-                        <circle cx="26" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="32" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="38" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="26" cy="26" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="32" cy="26" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="38" cy="26" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="26" cy="34" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="32" cy="34" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="38" cy="34" r="2" stroke="currentColor" stroke-width="1.5"/>
-                        <rect x="27" y="44" width="10" height="14" rx="5" stroke="currentColor" stroke-width="2.5"/>
-                    </svg>
-                </div>
-                <h3>Pickleball Court</h3>
-                <p>The fastest-growing sport in America — right in your backyard.</p>
-            </div>
-
-            <div class="amenity-card" data-speed="1.08">
-                <div class="amenity-icon">
-                    <!-- Sand Volleyball: net with posts + volleyball above -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <circle cx="32" cy="14" r="9" stroke="currentColor" stroke-width="2.5"/>
-                        <path d="M23 14 Q32 10 41 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <path d="M23 14 Q32 18 41 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="32" y1="5" x2="32" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="10" y1="30" x2="10" y2="52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="54" y1="30" x2="54" y2="52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="10" y1="36" x2="54" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="18" y1="36" x2="18" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="26" y1="36" x2="26" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="32" y1="36" x2="32" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="38" y1="36" x2="38" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="46" y1="36" x2="46" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="10" y1="42" x2="54" y2="42" stroke="currentColor" stroke-width="1.5"/>
-                        <line x1="10" y1="48" x2="54" y2="48" stroke="currentColor" stroke-width="1.5"/>
-                    </svg>
-                </div>
-                <h3>Sand Volleyball</h3>
-                <p>Kick off your shoes and dive into beach-style volleyball on real sand.</p>
-            </div>
-
-            <div class="amenity-card" data-speed="1.02">
-                <div class="amenity-icon">
-                    <!-- Outdoor Kitchen: BBQ grill dome + legs + grate -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <path d="M12 34 Q12 16 32 14 Q52 16 52 34 Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <line x1="32" y1="14" x2="32" y2="10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M10 34 L54 34 L50 46 Q48 52 32 52 Q16 52 14 46 Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-                        <line x1="22" y1="34" x2="22" y2="42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="28" y1="34" x2="28" y2="46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="32" y1="34" x2="32" y2="48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="36" y1="34" x2="36" y2="46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="42" y1="34" x2="42" y2="42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        <line x1="20" y1="52" x2="16" y2="62" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="44" y1="52" x2="48" y2="62" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="20" y1="58" x2="44" y2="58" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Outdoor Kitchens</h3>
-                <p>Cook under the open sky with fully equipped outdoor kitchen stations.</p>
-            </div>
-
-            <div class="amenity-card" data-speed="0.97">
-                <div class="amenity-icon">
-                    <!-- Pizza Oven: stone dome with arch opening + flame inside -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <rect x="8" y="48" width="48" height="8" rx="2" stroke="currentColor" stroke-width="2.5"/>
-                        <path d="M12 48 Q12 20 32 14 Q52 20 52 48" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M18 48 Q18 36 32 32 Q46 36 46 48" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M32 46 Q27 38 29 33 Q32 38 32 30 Q34 38 35 33 Q37 38 32 46" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <h3>Pizza Ovens</h3>
-                <p>Fire up the pizza ovens and create wood-fired perfection for the whole group.</p>
-            </div>
-
-            <div class="amenity-card" data-speed="1.04">
-                <div class="amenity-icon">
-                    <!-- Outdoor Bathrooms: shower head + pipe + falling water drops -->
-                    <svg viewBox="0 0 64 64" fill="none">
-                        <line x1="32" y1="8" x2="32" y2="22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="32" y1="22" x2="18" y2="22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M8 22 Q8 32 18 32 Q28 32 28 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="8" y1="22" x2="28" y2="22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="10" y1="34" x2="8" y2="46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="14" y1="34" x2="13" y2="48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="18" y1="34" x2="18" y2="50" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="22" y1="34" x2="23" y2="48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="26" y1="34" x2="28" y2="46" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Outdoor Bathrooms</h3>
-                <p>Convenient outdoor bathrooms so you never have to leave the fun.</p>
+            <div class="amenity-group">
+                <h3>Beds &amp; baths</h3>
+                <ul>
+                    <li>25 beds</li>
+                    <li>7 full bathrooms</li>
+                    <li>4 half baths</li>
+                </ul>
             </div>
         </div>
     </section>
@@ -300,62 +186,6 @@
                 <span class="stat-number" data-target="30">0</span>
                 <span class="stat-unit">Guests</span>
                 <span class="stat-label">Maximum Capacity</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Spaces / Experience Section -->
-    <section class="spaces-section" id="spaces">
-        <div class="section-header">
-            <p class="section-label">THE EXPERIENCE</p>
-            <h2 class="section-title">More Than a Stay</h2>
-        </div>
-
-        <div class="experience-cards">
-            <div class="experience-card">
-                <div class="experience-number">01</div>
-                <h3>Arrive & Unwind</h3>
-                <p>Pull up to 200 acres of pure Texas beauty. The lazy river is calling, the hot tub is warming, and the ranch is all yours.</p>
-            </div>
-            <div class="experience-card">
-                <div class="experience-number">02</div>
-                <h3>Play All Day</h3>
-                <p>Basketball, tennis, pickleball, volleyball — take your pick. Or float the lazy river on repeat. No judgment here.</p>
-            </div>
-            <div class="experience-card">
-                <div class="experience-number">03</div>
-                <h3>Feast Under the Stars</h3>
-                <p>Fire up the outdoor kitchens and pizza ovens. Nothing beats a wood-fired pie with the Texas sunset as your backdrop.</p>
-            </div>
-            <div class="experience-card">
-                <div class="experience-number">04</div>
-                <h3>Sleep Like Royalty</h3>
-                <p>Six spacious bedrooms, 25 comfortable beds. Everyone gets their own space to recharge for another day of adventure.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Weddings Section -->
-    <section class="weddings-section" id="weddings">
-        <div class="weddings-content">
-            <div class="weddings-text">
-                <p class="section-label">CELEBRATIONS</p>
-                <h2 class="section-title">Say "I Do" at Ranch 105</h2>
-                <p class="weddings-description">Imagine exchanging vows on 200 acres of breathtaking Texas countryside. Ranch 105 is the perfect venue for weddings and special celebrations, offering a one-of-a-kind backdrop with resort-level amenities for your guests.</p>
-                <ul class="weddings-features">
-                    <li>Stunning 200-acre outdoor ceremony settings</li>
-                    <li>Accommodations for your entire wedding party</li>
-                    <li>Outdoor kitchens for catering setups</li>
-                    <li>Lazy river & sports for pre/post wedding fun</li>
-                    <li>Available for an additional fee</li>
-                </ul>
-                <a href="booking.html" class="btn-primary">Inquire About Weddings</a>
-            </div>
-            <div class="weddings-visual">
-                <div class="weddings-accent-box"></div>
-                <div class="weddings-photo">
-                    <img src="Wedding Photo.png" alt="Wedding ceremony at Ranch 105">
-                </div>
             </div>
         </div>
     </section>
@@ -552,8 +382,7 @@
             </div>
             <div class="footer-links">
                 <a href="#amenities">Amenities</a>
-                <a href="#spaces">Experience</a>
-                <a href="#weddings">Weddings</a>
+                <a href="weddings.html">Weddings</a>
                 <a href="#details">Details</a>
                 <a href="faq.html">FAQ</a>
             </div>
@@ -572,6 +401,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weddings | Ranch 105 — Beaumont, Texas</title>
+    <meta name="description" content="Weddings and celebrations at Ranch 105, a private 200-acre resort in Beaumont, Texas.">
+    <link rel="preload" as="image" href="ranch105-logo-mark.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="booking.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500&family=Rethink+Sans:wght@400..600&display=swap" rel="stylesheet">
+</head>
+<body class="booking-page weddings-page">
+
+    <!-- Navigation -->
+    <nav class="navbar scrolled" id="navbar">
+        <a href="index.html" class="nav-logo">RANCH 105</a>
+        <div class="nav-links">
+            <a href="index.html#amenities">Amenities</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="weddings.html" class="active-link">Weddings</a>
+            <a href="index.html#details">Details</a>
+            <a href="faq.html">FAQ</a>
+            <a href="booking.html" class="nav-book-btn">Book Now</a>
+        </div>
+        <div class="nav-hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html#amenities">Amenities</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="weddings.html">Weddings</a>
+        <a href="index.html#details">Details</a>
+        <a href="faq.html">FAQ</a>
+        <a href="booking.html" class="nav-book-btn">Book Now</a>
+    </div>
+
+    <!-- Hero -->
+    <section class="booking-hero">
+        <div class="booking-hero-content">
+            <p class="section-label">CELEBRATIONS</p>
+            <h1 class="booking-hero-title">Say "I Do" at Ranch 105</h1>
+            <p class="booking-hero-subtitle">Imagine exchanging vows on 200 acres of breathtaking Texas countryside. Ranch 105 is the perfect venue for weddings and special celebrations, offering a one-of-a-kind backdrop with resort-level amenities for your guests.</p>
+        </div>
+    </section>
+
+    <!-- Weddings Section -->
+    <section class="weddings-section" id="weddings">
+        <div class="weddings-content">
+            <div class="weddings-text">
+                <ul class="weddings-features">
+                    <li>Stunning 200-acre outdoor ceremony settings</li>
+                    <li>Accommodations for your entire wedding party</li>
+                    <li>Outdoor kitchens for catering setups</li>
+                    <li>Lazy river &amp; sports for pre/post wedding fun</li>
+                    <li>Available for an additional fee</li>
+                </ul>
+                <a href="booking.html" class="btn-primary">Inquire About Weddings</a>
+            </div>
+            <div class="weddings-visual">
+                <div class="weddings-photo">
+                    <img src="Wedding Photo.png" alt="Wedding ceremony at Ranch 105">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>RANCH 105</h3>
+                <p>Your Private Resort in Beaumont, Texas</p>
+            </div>
+            <div class="footer-links">
+                <a href="index.html#amenities">Amenities</a>
+                <a href="weddings.html">Weddings</a>
+                <a href="index.html#details">Details</a>
+                <a href="faq.html">FAQ</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Ranch 105. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        // Mobile menu
+        document.getElementById('hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+        document.querySelectorAll('#mobileMenu a').forEach(function(a) {
+            a.addEventListener('click', function() {
+                document.getElementById('hamburger').classList.remove('active');
+                document.getElementById('mobileMenu').classList.remove('active');
+            });
+        });
+
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var item = this.closest('.faq-item');
+                var answer = item.querySelector('.faq-answer');
+                var isOpen = item.classList.contains('open');
+
+                document.querySelectorAll('.faq-item.open').forEach(function(openItem) {
+                    openItem.classList.remove('open');
+                    openItem.querySelector('.faq-answer').style.maxHeight = '0';
+                    openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                });
+
+                if (!isOpen) {
+                    item.classList.add('open');
+                    answer.style.maxHeight = answer.scrollHeight + 'px';
+                    this.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        // Hero animation
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.to('.booking-hero-title', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.2 });
+        gsap.to('.booking-hero-subtitle', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.4 });
+    </script>
+    <script src="motion.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

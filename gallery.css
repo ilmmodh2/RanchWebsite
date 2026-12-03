@@ -303,3 +303,47 @@
         margin-bottom: 6px;
     }
 }
+
+/* ============================================
+   Visual system (styles.css): overrides only; lightbox and masonry behaviour unchanged.
+   ============================================ */
+.gallery-hero::before { display: none; }
+.gallery-hero-content { width: var(--wrap); margin: 0 auto; }
+.gallery-hero-title {
+    font-size: clamp(44px, 5.6vw, 80px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+}
+.gallery-hero-subtitle { font-size: 20px; }
+.active-link { color: var(--color-text) !important; }
+
+.gallery-video-section { width: var(--wrap); max-width: none; padding: 0 0 96px; text-align: left; }
+.gallery-video-title { font-weight: 400; letter-spacing: -0.02em; font-size: clamp(28px, 3vw, 40px); }
+.gallery-video-subtitle { font-size: 18px; }
+.gallery-video-wrapper { border-radius: 0; box-shadow: none; }
+
+.gallery-section { width: var(--wrap); max-width: none; padding: 0 0 var(--pad-y); }
+.gallery-masonry { column-gap: 8px; }
+.gallery-item { margin-bottom: 8px; border-radius: 0; }
+.gallery-item:hover { transform: none; }
+.gallery-item:hover::after { background: rgba(31, 43, 77, 0.06); }
+.gallery-item img { transition: transform 0.6s var(--ease-hover); }
+
+.lightbox { background: rgba(14, 20, 36, 0.96); }
+.lightbox-content img { border-radius: 0; box-shadow: none; }
+.lightbox-close,
+.lightbox-nav { color: #ffffff; }
+.lightbox-close { width: 48px; height: 48px; border-radius: 2px; }
+.lightbox-close:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
+.lightbox-nav { border-radius: 2px; border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); }
+.lightbox-nav:hover { color: #ffffff; border-color: #ffffff; background: rgba(255, 255, 255, 0.14); }
+.lightbox-counter { color: rgba(255, 255, 255, 0.8); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 768px) {
+    .gallery-hero { padding: 120px 0 48px; }
+    .gallery-masonry { column-gap: 6px; }
+    .gallery-item { margin-bottom: 6px; }
+}
+.gallery-hero { text-align: left; padding: 168px 0 72px; }
+@media (max-width: 768px) { .gallery-hero { padding: 120px 0 48px; } }
