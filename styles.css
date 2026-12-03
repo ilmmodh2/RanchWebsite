@@ -634,16 +634,22 @@ img, video { display: block; max-width: 100%; }
     color: var(--color-text-muted);
 }
 
-/* Amenities as a plain list: four labelled groups on a top rule */
+/* Amenities: four cards, each a labelled list with clear markers */
 .amenity-groups {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 48px 32px;
+    gap: 20px;
     width: var(--wrap);
     margin: 0 auto;
-    border-top: 1px solid var(--color-line-strong);
-    padding-top: 32px;
 }
+.amenity-group {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-top: 3px solid var(--color-accent);
+    padding: 28px 26px 22px;
+    transition: border-color .3s, transform .3s var(--ease-hover, ease);
+}
+.amenity-group:hover { border-color: var(--color-line-strong); border-top-color: var(--color-accent); transform: translateY(-2px); }
 .amenity-group h3 {
     font-family: var(--font-display);
     font-size: 24px;
@@ -651,24 +657,39 @@ img, video { display: block; max-width: 100%; }
     letter-spacing: -0.01em;
     line-height: 1.2;
     color: var(--color-text);
-    margin-bottom: 16px;
+    margin: 0 0 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-line-strong);
 }
 .amenity-group ul { list-style: none; margin: 0; padding: 0; }
 .amenity-group li {
+    position: relative;
     font-size: 17px;
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--color-text);
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-line);
+    padding: 9px 0 9px 22px;
 }
+.amenity-group li + li { border-top: 1px solid var(--color-line); }
+.amenity-group li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(9px + 0.7em - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+}
+.amenity-group li strong { font-weight: 700; color: var(--color-accent-light); }
 @media (max-width: 1024px) {
     .amenity-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-    .amenity-groups { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
-    .amenity-group h3 { font-size: 22px; margin-bottom: 8px; }
-    .amenity-group ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
-    .amenity-group li { font-size: 16px; }
+    .amenity-groups { grid-template-columns: 1fr; gap: 16px; }
+    .amenity-group { padding: 22px 20px 16px; }
+    .amenity-group h3 { font-size: 22px; margin-bottom: 10px; padding-bottom: 14px; }
+    .amenity-group li { font-size: 16px; padding-top: 8px; padding-bottom: 8px; }
+    .amenity-group li::before { top: calc(8px + 0.7em - 4px); }
 }
 
 /* Weddings on its own page: the page script does not hide these first */

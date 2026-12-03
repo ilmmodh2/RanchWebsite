@@ -361,23 +361,128 @@ document.addEventListener('DOMContentLoaded', () => {
     var submitBtn = bookingForm.querySelector('.btn-submit');
     var formSuccess = document.getElementById('formSuccess');
 
-    bookingForm.addEventListener('submit', function(e) {
-        e.preventDefault();
+    // =====================
+    // VALIDATION — every field required; blank ones are marked and listed
+    // =====================
+    bookingForm.setAttribute('novalidate', '');
+    var datesBox = document.querySelector('.selected-dates-display');
 
-        // Validation
-        if (!checkInDate || !checkOutDate) {
-            alert('Please select both check-in and check-out dates from the calendar.');
+    var errorSummary = document.createElement('div');
+    errorSummary.className = 'form-error-summary';
+    errorSummary.setAttribute('role', 'alert');
+    errorSummary.hidden = true;
+    bookingForm.querySelector('.form-actions').prepend(errorSummary);
+
+    var fieldRules = [
+        { id: 'guests', label: 'Number of guests', msg: 'Please select the number of guests.' },
+        { id: 'eventType', label: 'Booking type', msg: 'Please select a booking type.' },
+        { id: 'firstName', label: 'First name', msg: 'Please enter your first name.' },
+        { id: 'lastName', label: 'Last name', msg: 'Please enter your last name.' },
+        { id: 'email', label: 'Email address', msg: 'Please enter your email address.',
+          check: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Please enter a valid email address, like name@example.com.'; } },
+        { id: 'phone', label: 'Phone number', msg: 'Please enter your phone number.',
+          check: function (v) { return v.replace(/\D/g, '').length >= 10 ? '' : 'Please enter a full phone number, including area code.'; } },
+        { id: 'message', label: 'Special requests or questions', msg: 'Please tell us a little about your trip.',
+          check: function (v) { return v.length >= 10 ? '' : 'Please write at least a few words (10 characters or more).'; } }
+    ];
+
+    function setFieldError(el, group, text) {
+        var msg = group.querySelector('.field-error');
+        if (!text) {
+            group.classList.remove('has-error');
+            el.removeAttribute('aria-invalid');
+            if (msg) msg.remove();
             return;
         }
-        if (checkOutDate <= checkInDate) {
-            alert('Check-out must be after check-in.');
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-error';
+            msg.id = el.id + 'Error';
+            group.appendChild(msg);
+        }
+        msg.textContent = text;
+        group.classList.add('has-error');
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', msg.id);
+    }
+
+    function checkField(rule) {
+        var el = document.getElementById(rule.id);
+        var v = (el.value || '').trim();
+        var text = !v ? rule.msg : (rule.check ? rule.check(v) : '');
+        setFieldError(el, el.closest('.form-group'), text);
+        return text;
+    }
+
+    function datesError() {
+        if (!checkInDate && !checkOutDate) return 'Please select your check-in and check-out dates on the calendar.';
+        if (!checkOutDate) return 'Please select your check-out date on the calendar.';
+        if (checkOutDate <= checkInDate) return 'Check-out must be after check-in.';
+        if (Math.round((checkOutDate - checkInDate) / 86400000) < 2) return 'A minimum stay of 2 nights is required.';
+        return '';
+    }
+
+    function setDatesError(text) {
+        var msg = datesBox.parentNode.querySelector('.dates-error');
+        datesBox.classList.toggle('has-error', !!text);
+        if (!text) { if (msg) msg.remove(); return; }
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-error dates-error';
+            datesBox.after(msg);
+        }
+        msg.textContent = text;
+    }
+
+    var attempted = false;
+    function refreshSummary() {
+        if (!attempted) return;
+        var missing = [];
+        if (datesBox.classList.contains('has-error')) missing.push('Check-in and check-out dates');
+        fieldRules.forEach(function (r) {
+            if (document.getElementById(r.id).closest('.form-group').classList.contains('has-error')) missing.push(r.label);
+        });
+        if (!missing.length) { errorSummary.hidden = true; return; }
+        errorSummary.innerHTML = '<strong>Please complete the highlighted fields before sending:</strong><ul>' +
+            missing.map(function (m) { return '<li>' + m + '</li>'; }).join('') + '</ul>';
+        errorSummary.hidden = false;
+    }
+
+    // Clear a field's message as soon as it is fixed
+    fieldRules.forEach(function (rule) {
+        var el = document.getElementById(rule.id);
+        ['input', 'change', 'blur'].forEach(function (ev) {
+            el.addEventListener(ev, function () {
+                var group = el.closest('.form-group');
+                if (group.classList.contains('has-error') || (ev === 'blur' && attempted)) { checkField(rule); refreshSummary(); }
+            });
+        });
+    });
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest || !ev.target.closest('.calendar-widget')) return;
+        setTimeout(function () {
+            if (datesBox.classList.contains('has-error')) { setDatesError(datesError()); refreshSummary(); }
+        }, 0);
+    }, true);
+
+    bookingForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        attempted = true;
+
+        var dErr = datesError();
+        setDatesError(dErr);
+        var firstBad = dErr ? document.querySelector('.calendar-widget') : null;
+        fieldRules.forEach(function (rule) {
+            if (checkField(rule) && !firstBad) firstBad = document.getElementById(rule.id);
+        });
+        refreshSummary();
+        if (firstBad) {
+            var y = firstBad.getBoundingClientRect().top + window.scrollY - 120;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+            if (firstBad.focus && firstBad.id) setTimeout(function () { firstBad.focus({ preventScroll: true }); }, 450);
             return;
         }
         var totalNights = Math.round((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
-        if (totalNights < 2) {
-            alert('A minimum of 2 nights is required.');
-            return;
-        }
 
         // Populate hidden fields
         document.getElementById('nightsField').value = totalNights + ' night(s)';
