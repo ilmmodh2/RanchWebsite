@@ -14,20 +14,21 @@
 
 :root {
     /* palette — names kept so booking, gallery and FAQ pages inherit them */
-    --color-bg: #ffffff;
-    --color-bg-warm: #f4f4f2;
-    --color-surface: #ffffff;
-    --color-surface-light: #eceae5;
-    --color-text: #1f2b4d;
-    --color-text-muted: #5c6378;
+    --color-bg: #1f2b4d;               /* the Ranch 105 navy is the page */
+    --color-bg-warm: #19233f;          /* a deeper navy for alternate bands */
+    --color-surface: #25335b;          /* cards, fields, panels */
+    --color-surface-light: #2d3d69;
+    --color-text: #ffffff;             /* white is the second colour */
+    --color-text-muted: #c4cada;
     --color-accent: #f7941d;           /* fills only: buttons, stars, selected states */
     --color-accent-light: #f9a43f;
-    --color-accent-dark: #d9dce4;      /* used by older rules as a divider tint */
+    --color-accent-dark: #2d3d69;      /* used by older rules as a divider tint */
     --color-on-accent: #1f2b4d;        /* label on an orange fill (4.9:1) */
     --color-white: #ffffff;
+    --color-navy: #1f2b4d;
     --color-dark-overlay: rgba(10, 14, 26, 0.35);
-    --color-line: rgba(31, 43, 77, 0.14);
-    --color-line-strong: rgba(31, 43, 77, 0.28);
+    --color-line: rgba(255, 255, 255, 0.16);
+    --color-line-strong: rgba(255, 255, 255, 0.32);
     --color-inverse: #1f2b4d;
 
     --font-display: "Zilla Slab", Georgia, serif;
@@ -939,10 +940,10 @@ img, video { display: block; max-width: 100%; }
     text-align: right;
 }
 
-/* --- CTA: the one navy band --- */
+/* --- CTA: the one white band on the navy page --- */
 .cta-section {
     padding: 160px 0;
-    background: var(--color-inverse);
+    background: var(--color-white);
     text-align: left;
     position: relative;
     overflow: hidden;
@@ -963,7 +964,7 @@ img, video { display: block; max-width: 100%; }
     font-weight: 400;
     letter-spacing: -0.03em;
     line-height: 1;
-    color: var(--color-white);
+    color: var(--color-navy);
     margin-bottom: 20px;
     max-width: 12ch;
     opacity: 0;
@@ -972,7 +973,7 @@ img, video { display: block; max-width: 100%; }
 
 .cta-subtitle {
     font-size: 20px;
-    color: rgba(255, 255, 255, 0.86);
+    color: #4a5472;
     margin-bottom: 40px;
     opacity: 0;
     transform: translateY(20px);
@@ -1022,7 +1023,7 @@ img, video { display: block; max-width: 100%; }
     letter-spacing: 0;
     text-transform: none;
     z-index: 900;
-    box-shadow: 0 0 0 1px rgba(31, 43, 77, 0.08);
+    box-shadow: 0 0 0 1px var(--color-line);
     transition: opacity 0.3s, transform 0.3s var(--ease-hover), background-color 0.2s;
     opacity: 0;
     transform: translateY(20px);
@@ -1038,7 +1039,7 @@ img, video { display: block; max-width: 100%; }
 .floating-book-btn:hover {
     background: var(--color-accent-light);
     transform: translateY(-2px);
-    box-shadow: 0 0 0 1px rgba(31, 43, 77, 0.08);
+    box-shadow: 0 0 0 1px var(--color-line);
 }
 
 /* --- Footer --- */

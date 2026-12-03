@@ -327,7 +327,7 @@
 .gallery-masonry { column-gap: 8px; }
 .gallery-item { margin-bottom: 8px; border-radius: 0; }
 .gallery-item:hover { transform: none; }
-.gallery-item:hover::after { background: rgba(31, 43, 77, 0.06); }
+.gallery-item:hover::after { background: rgba(255, 255, 255, 0.06); }
 .gallery-item img { transition: transform 0.6s var(--ease-hover); }
 
 .lightbox { background: rgba(14, 20, 36, 0.96); }

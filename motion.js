@@ -149,7 +149,7 @@
                     words.push(w);
                 });
             });
-            gsap.set(words, { color: 'rgba(31, 43, 77, 0.16)' });
+            gsap.set(words, { color: 'rgba(255, 255, 255, 0.2)' });
             var tl = gsap.timeline({
                 scrollTrigger: { trigger: '.intro-content', start: 'top 78%', end: 'bottom 45%', scrub: 0.6 }
             });
