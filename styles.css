@@ -1215,6 +1215,33 @@ img, video { display: block; max-width: 100%; }
     flex: 1;
 }
 
+.review-text.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 11;
+    line-clamp: 11;
+    overflow: hidden;
+    flex: 0 1 auto;
+}
+
+.review-more {
+    align-self: flex-start;
+    margin-top: -6px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.review-more + .review-author { margin-top: auto; }
+
 .review-author {
     display: flex;
     flex-direction: column;

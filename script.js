@@ -377,6 +377,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // =====================
+    // LONG REVIEWS — clamp with a Read more toggle
+    // =====================
+    document.querySelectorAll('.review-text').forEach(text => {
+        text.classList.add('is-clamped');
+        if (text.scrollHeight <= text.clientHeight + 2) {
+            text.classList.remove('is-clamped');
+            return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'review-more';
+        btn.textContent = 'Read more';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', () => {
+            const open = text.classList.toggle('is-clamped') === false;
+            btn.textContent = open ? 'Show less' : 'Read more';
+            btn.setAttribute('aria-expanded', String(open));
+        });
+        btn.addEventListener('mousedown', e => e.stopPropagation());
+        text.after(btn);
+    });
+
+    // =====================
     // REVIEWS DRAG SCROLL
     // =====================
     const reviewsTrack = document.getElementById('reviewsTrack');
