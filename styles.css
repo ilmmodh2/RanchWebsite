@@ -1156,6 +1156,14 @@ img, video { display: block; max-width: 100%; }
     color: var(--color-text);
 }
 
+.reviews-rating-summary { display: grid; gap: 6px; margin: 20px 0 0; max-width: 320px; }
+.reviews-row { display: grid; grid-template-columns: 84px auto; align-items: center; gap: 12px; margin: 0; }
+.reviews-row dt { font-size: 15px; color: var(--color-text-muted); }
+.reviews-row dd { margin: 0; display: flex; align-items: center; gap: 10px; }
+.reviews-row-overall { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--color-line); }
+.reviews-row-overall dt { color: var(--color-text); font-weight: 600; }
+.reviews-row-overall .reviews-score { font-size: 22px; font-weight: 600; }
+
 .reviews-rating {
     display: inline-flex;
     align-items: baseline;
@@ -1474,6 +1482,5 @@ body:has(.hero-video-section):not(:has(.mobile-menu.active)) .navbar:not(.scroll
 }
 
 @media (max-width: 560px) {
-    .reviews-rating-summary { column-gap: 18px; row-gap: 8px; }
     .reviews-rating + .reviews-rating::before { content: none; }
 }
