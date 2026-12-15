@@ -1421,3 +1421,8 @@
     margin: 0 0 1.25rem;
     min-height: 65px;
 }
+
+/* "How did you hear about us?" sits on its own line above the message box */
+.referral-group {
+    margin-bottom: 1.5rem;
+}

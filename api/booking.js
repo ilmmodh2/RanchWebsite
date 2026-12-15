@@ -25,6 +25,18 @@ const EVENT_TYPES = {
     birthday: 'Birthday / Celebration',
     other: 'Other Event',
 };
+const REFERRALS = {
+    'google-search': 'Google search',
+    'google-maps': 'Google Maps',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
+    tiktok: 'TikTok',
+    'airbnb-vrbo': 'Airbnb or Vrbo',
+    vendor: 'Wedding or event vendor',
+    friend: 'Friend or family',
+    returning: 'Stayed here before',
+    other: 'Other',
+};
 const EMAIL_RE = /^[A-Za-z0-9._%+'-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -70,6 +82,7 @@ function validate(b) {
         phone: clean(b.phone, 30),
         message: clean(b.message, 5000),
         weddingInterest: b.weddingInterest === 'Yes' ? 'Yes' : 'No',
+        referral: REFERRALS[clean(b.referral, 30)] || 'Not given',
     };
     const errors = [];
     const inDate = parseDate(f.checkIn);
@@ -124,6 +137,7 @@ function buildEmail({ f, inDate, outDate, nights }) {
         ['Name', name],
         ['Email', f.email],
         ['Phone', f.phone],
+        ['Heard about us', f.referral],
         ['Room subtotal', money(p.room)],
         ['Cleaning fee', money(CLEANING_FEE)],
         ['Tax (8.25%)', money(p.tax)],

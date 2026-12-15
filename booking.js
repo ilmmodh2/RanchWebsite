@@ -404,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
           check: checkEmail },
         { id: 'phone', label: 'Phone number', msg: 'Please enter your phone number.',
           check: function (v) { return v.replace(/\D/g, '').length >= 10 ? '' : 'Please enter a full phone number, including area code.'; } },
+        { id: 'referral', label: 'How you heard about us', msg: 'Please tell us how you heard about Ranch 105.' },
         { id: 'message', label: 'Special requests or questions', msg: 'Please tell us a little about your trip.',
           check: function (v) { return v.length >= 10 ? '' : 'Please write at least a few words (10 characters or more).'; } }
     ];
