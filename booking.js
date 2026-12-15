@@ -535,31 +535,82 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.querySelector('span').textContent = 'Sending...';
         submitBtn.disabled = true;
 
-        var formData = new FormData(bookingForm);
+        var payload = {};
+        new FormData(bookingForm).forEach(function (value, key) { payload[key] = value; });
+        payload.checkIn = formatDateISO(checkInDate);
+        payload.checkOut = formatDateISO(checkOutDate);
 
-        fetch('https://formspree.io/f/xvzwadky', {
+        if (turnstileSiteKey && !payload['cf-turnstile-response']) {
+            resetSubmit();
+            showSendError('Please wait a moment for the "verify you are human" check to finish, then submit again.');
+            return;
+        }
+
+        fetch('/api/booking', {
             method: 'POST',
-            headers: { 'Accept': 'application/json' },
-            body: formData
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
         })
-        .then(function(response) {
-            if (response.ok) {
-                bookingForm.style.display = 'none';
-                formSuccess.classList.add('visible');
-                formSuccess.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else {
-                return response.json().then(function(data) {
-                    throw new Error(data.error || 'Submission failed');
-                });
-            }
+        .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+                if (response.ok && data.ok) {
+                    bookingForm.style.display = 'none';
+                    formSuccess.classList.add('visible');
+                    formSuccess.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+                var err = new Error(data.error || 'Submission failed');
+                err.userMessage = data.message;
+                throw err;
+            });
         })
-        .catch(function(err) {
+        .catch(function (err) {
             console.error('Submission error:', err);
-            submitBtn.querySelector('span').textContent = 'Submit Reservation Request';
-            submitBtn.disabled = false;
-            alert('There was an error sending your request. Please try again or email us directly.');
+            resetSubmit();
+            if (window.turnstile && turnstileWidget !== null) window.turnstile.reset(turnstileWidget);
+            showSendError(err.userMessage || 'Sorry, your request could not be sent. Please try again in a moment, or message us on Airbnb.');
         });
     });
+
+    function resetSubmit() {
+        submitBtn.querySelector('span').textContent = 'Submit Reservation Request';
+        submitBtn.disabled = false;
+    }
+
+    function showSendError(text) {
+        errorSummary.innerHTML = '';
+        var p = document.createElement('p');
+        p.textContent = text;
+        errorSummary.appendChild(p);
+        errorSummary.hidden = false;
+        errorSummary.style.display = '';
+        errorSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // =====================
+    // BOT CHECK (Cloudflare Turnstile)
+    // =====================
+    var turnstileSiteKey = '';
+    var turnstileWidget = null;
+    fetch('/api/booking', { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (data) {
+            turnstileSiteKey = (data && data.siteKey) || '';
+            if (!turnstileSiteKey) return;
+            window.onRanchTurnstile = function () {
+                turnstileWidget = window.turnstile.render('#turnstileBox', {
+                    sitekey: turnstileSiteKey,
+                    theme: 'dark',
+                    action: 'booking'
+                });
+            };
+            var tag = document.createElement('script');
+            tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onRanchTurnstile';
+            tag.async = true;
+            tag.defer = true;
+            document.head.appendChild(tag);
+        })
+        .catch(function () {});
 
     // =====================
     // FAQ ACCORDION

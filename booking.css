@@ -1413,3 +1413,11 @@
 }
 .form-error-summary ul { margin: 8px 0 0; padding-left: 20px; color: #ffb3ab; }
 .form-error-summary[hidden] { display: none; }
+
+/* Bot check (Cloudflare Turnstile) sits just above the submit button */
+.turnstile-box:not(:empty) {
+    display: flex;
+    justify-content: flex-start;
+    margin: 0 0 1.25rem;
+    min-height: 65px;
+}
