@@ -542,7 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (turnstileSiteKey && !payload['cf-turnstile-response']) {
             resetSubmit();
-            showSendError('Please wait a moment for the "verify you are human" check to finish, then submit again.');
+            showSendError('Please complete the "Verify you are human" check just above the button, then submit again.');
             return;
         }
 
