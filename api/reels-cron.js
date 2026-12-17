@@ -43,14 +43,24 @@ let store = {
         } while (cursor);
         return out;
     },
+    // the store is private: read with the SDK (authenticated), never a plain fetch
     async readJson(url) {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (!r.ok) throw new Error('Blob read ' + r.status);
-        return r.json();
+        const { get } = require('@vercel/blob');
+        const r = await get(url, { access: 'private', useCache: false });
+        if (!r || r.statusCode !== 200) throw new Error('Blob read failed: ' + url);
+        return new Response(r.stream).json();
+    },
+    // a temporary link Instagram can download the private video from
+    async signedGetUrl(url, hours = 3) {
+        const { issueSignedToken, presignUrl } = require('@vercel/blob');
+        const pathname = decodeURIComponent(new URL(url).pathname.slice(1));
+        const validUntil = Date.now() + hours * HOUR;
+        const token = await issueSignedToken({ pathname, operations: ['get'], validUntil });
+        return (await presignUrl(token, { operation: 'get', pathname, access: 'private', validUntil })).presignedUrl;
     },
     async writeJson(pathname, data) {
         const { put } = require('@vercel/blob');
-        const b = await put(pathname, JSON.stringify(data, null, 2), { access: 'public', addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60 });
+        const b = await put(pathname, JSON.stringify(data, null, 2), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
         return b.url;
     },
     async del(urls) {
@@ -125,7 +135,8 @@ async function step(entry, now, live, log) {
         if (new Date(it.postAt).getTime() > now) return;
         if (!live) { log.push(`dry run: would start ${it.id} (${it.postAt})`); return; }
         try {
-            const c = await ig('POST', `/${userId}/media`, { media_type: 'REELS', video_url: it.videoUrl, caption: it.caption || '', share_to_feed: 'true' });
+            const videoUrl = await store.signedGetUrl(it.videoUrl);
+            const c = await ig('POST', `/${userId}/media`, { media_type: 'REELS', video_url: videoUrl, caption: it.caption || '', share_to_feed: 'true' });
             await saveItem(entry, { status: 'processing', containerId: c.id, startedAt: new Date(now).toISOString(), error: null });
             log.push(`started ${it.id}: container ${c.id}`);
         } catch (e) {
@@ -261,3 +272,4 @@ module.exports._setStore = (s) => { store = s; };
 module.exports._loadQueue = () => loadQueue();
 module.exports._saveItem = (entry, changes) => saveItem(entry, changes);
 module.exports._deleteBlobs = (urls) => store.del(urls);
+module.exports._store = () => store;

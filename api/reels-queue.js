@@ -13,6 +13,7 @@
 //   add { id, item }       put a reel in the queue (status "queued")
 //   list                   the queue, newest revision of each reel
 //   cancel { id }          cancel a reel that hasn't started posting
+//   selftest               write, read, presign and fetch a tiny private file, then delete it
 const crypto = require('crypto');
 const cron = require('./reels-cron.js');
 
@@ -38,7 +39,7 @@ async function readBody(req) {
 function cleanItem(item) {
     const postAt = new Date(item.postAt);
     if (isNaN(postAt)) throw new Error('postAt is not a valid time');
-    if (typeof item.videoUrl !== 'string' || !/^https:\/\/[\w.-]+\.public\.blob\.vercel-storage\.com\/reels\/videos\//.test(item.videoUrl)) throw new Error('videoUrl must be an uploaded reel');
+    if (typeof item.videoUrl !== 'string' || !/^https:\/\/[\w.-]+\.(?:public|private)\.blob\.vercel-storage\.com\/reels\/videos\//.test(item.videoUrl)) throw new Error('videoUrl must be an uploaded reel');
     const caption = String(item.caption || '');
     if (caption.length > 2200) throw new Error('caption is over 2,200 characters');
     return {
@@ -122,6 +123,23 @@ module.exports = async (req, res) => {
             await cron._saveItem(entry, { status: 'cancelled' });
             if (videoUrl) await cron._deleteBlobs([videoUrl]).catch(() => {});
             return res.status(200).json({ ok: true, id: body.id });
+        }
+        if (body.action === 'selftest') {
+            const st = cron._store();
+            const url = await st.writeJson('reels/selftest.json', { at: new Date().toISOString() });
+            const back = await st.readJson(url);
+            const signed = await st.signedGetUrl(url, 0.1);
+            const r = await fetch(signed);
+            const plain = await fetch(url);
+            await st.del([url]).catch(() => {});
+            return res.status(200).json({ ok: true, url, readBack: !!back.at, signedFetch: r.status, plainFetch: plain.status });
+        }
+        if (body.action === 'cleanup') {
+            // delete uploaded videos that no queue item points at (e.g. a failed add)
+            const used = new Set((await cron._loadQueue()).map((e) => e.item.videoUrl));
+            const stray = (await cron._store().list('reels/videos/')).map((b) => b.url).filter((u) => !used.has(u));
+            await cron._deleteBlobs(stray);
+            return res.status(200).json({ ok: true, deleted: stray.length });
         }
         return res.status(400).json({ ok: false, error: 'unknown action' });
     } catch (e) {
