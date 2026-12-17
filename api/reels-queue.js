@@ -1,0 +1,103 @@
+// Lets the Mac that edits the reels schedule them, without the Mac holding any
+// storage password. The Mac signs each request with its own private key (kept in
+// its Keychain); this function checks the signature against the Mac's PUBLIC key,
+// set in Vercel as REELS_MAC_KEY. A public key is safe to show anyone: it can only
+// check signatures, not make them.
+//
+// POST /api/reels-queue   body: JSON { action, ts, ... }   header: x-signature (base64 Ed25519)
+//   upload-token { id }    one-hour token to upload reels/videos/<id>.mp4 straight to Blob
+//   add { id, item }       put a reel in the queue (status "queued")
+//   list                   the queue, newest revision of each reel
+//   cancel { id }          cancel a reel that hasn't started posting
+const crypto = require('crypto');
+const cron = require('./reels-cron.js');
+
+const MAX_SKEW_MS = 5 * 60 * 1000;
+const ID = /^[\w-]{6,64}$/;
+
+function publicKey() {
+    const raw = (process.env.REELS_MAC_KEY || '').trim();
+    if (!raw) return null;
+    // the Mac prints the key as base64 of the 32 raw Ed25519 bytes
+    const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(raw, 'base64')]);
+    return crypto.createPublicKey({ key: der, format: 'der', type: 'spki' });
+}
+
+async function readBody(req) {
+    if (typeof req.body === 'string') return req.body;
+    if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    return Buffer.concat(chunks).toString('utf8');
+}
+
+function cleanItem(item) {
+    const postAt = new Date(item.postAt);
+    if (isNaN(postAt)) throw new Error('postAt is not a valid time');
+    if (typeof item.videoUrl !== 'string' || !/^https:\/\/[\w.-]+\.public\.blob\.vercel-storage\.com\/reels\/videos\//.test(item.videoUrl)) throw new Error('videoUrl must be an uploaded reel');
+    const caption = String(item.caption || '');
+    if (caption.length > 2200) throw new Error('caption is over 2,200 characters');
+    return {
+        status: 'queued',
+        postAt: postAt.toISOString(),
+        videoUrl: item.videoUrl,
+        caption,
+        source: String(item.source || '').slice(0, 200),
+        meta: item.meta && typeof item.meta === 'object' ? item.meta : {},
+        queuedAt: new Date().toISOString(),
+    };
+}
+
+module.exports = async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'POST only' });
+    const key = publicKey();
+    if (!key) return res.status(200).json({ ok: false, note: 'REELS_MAC_KEY is not set yet' });
+
+    const raw = await readBody(req);
+    let sigOk = false;
+    try { sigOk = crypto.verify(null, Buffer.from(raw), key, Buffer.from(String(req.headers['x-signature'] || ''), 'base64')); } catch {}
+    if (!sigOk) return res.status(401).json({ ok: false, error: 'bad signature' });
+    let body;
+    try { body = JSON.parse(raw); } catch { return res.status(400).json({ ok: false, error: 'bad JSON' }); }
+    if (!(Math.abs(Date.now() - Number(body.ts)) < MAX_SKEW_MS)) return res.status(401).json({ ok: false, error: 'request too old; check the Mac clock' });
+
+    try {
+        if (body.action === 'upload-token') {
+            if (!ID.test(body.id || '')) throw new Error('bad id');
+            const { generateClientTokenFromReadWriteToken } = require('@vercel/blob/client');
+            const token = await generateClientTokenFromReadWriteToken({
+                pathname: `reels/videos/${body.id}.mp4`,
+                allowedContentTypes: ['video/mp4'],
+                maximumSizeInBytes: 300 * 1024 * 1024,
+                addRandomSuffix: true,
+                validUntil: Date.now() + 60 * 60 * 1000,
+            });
+            return res.status(200).json({ ok: true, token, pathname: `reels/videos/${body.id}.mp4` });
+        }
+        if (body.action === 'add') {
+            if (!ID.test(body.id || '')) throw new Error('bad id');
+            const existing = (await cron._loadQueue()).find((e) => e.item.id === body.id);
+            if (existing) throw new Error('a reel with this id is already queued');
+            const item = cleanItem(body.item || {});
+            await cron._saveItem({ item: { ...item, id: body.id }, rev: 0, url: null, old: [] }, {});
+            return res.status(200).json({ ok: true, id: body.id, postAt: item.postAt });
+        }
+        if (body.action === 'list') {
+            const items = (await cron._loadQueue()).map((e) => e.item);
+            return res.status(200).json({ ok: true, items });
+        }
+        if (body.action === 'cancel') {
+            const entry = (await cron._loadQueue()).find((e) => e.item.id === body.id);
+            if (!entry) throw new Error('no reel with id ' + body.id);
+            if (entry.item.status !== 'queued') throw new Error(`can't cancel: it is already ${entry.item.status}`);
+            const videoUrl = entry.item.videoUrl;
+            await cron._saveItem(entry, { status: 'cancelled' });
+            if (videoUrl) await cron._deleteBlobs([videoUrl]).catch(() => {});
+            return res.status(200).json({ ok: true, id: body.id });
+        }
+        return res.status(400).json({ ok: false, error: 'unknown action' });
+    } catch (e) {
+        return res.status(400).json({ ok: false, error: e.message });
+    }
+};

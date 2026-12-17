@@ -257,3 +257,7 @@ module.exports = async (req, res) => {
 
 // for local tests only
 module.exports._setStore = (s) => { store = s; };
+// shared with api/reels-queue.js
+module.exports._loadQueue = () => loadQueue();
+module.exports._saveItem = (entry, changes) => saveItem(entry, changes);
+module.exports._deleteBlobs = (urls) => store.del(urls);
