@@ -9,6 +9,7 @@
 // GET /api/reels-cron            run the queue (Vercel Cron calls this)
 // GET /api/reels-cron?check=1    show which Instagram account the token reaches
 // Both need "Authorization: Bearer <CRON_SECRET>"; Vercel Cron sends it itself.
+// The check can also be opened in a browser as /api/reels-cron?check=1&key=<CRON_SECRET>.
 //
 // Settings (Vercel -> Settings -> Environment Variables):
 //   CRON_SECRET             any long random string; protects this endpoint
@@ -182,15 +183,17 @@ async function check() {
 module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    const query = new URL(req.url, 'http://localhost').searchParams;
+    const viaHeader = secret && req.headers.authorization === `Bearer ${secret}`;
+    const viaKey = secret && query.get('check') && query.get('key') === secret;
+    if (!viaHeader && !viaKey) {
         return res.status(401).json({ ok: false, error: 'unauthorized' });
     }
-    if (!process.env.INSTAGRAM_ACCESS_TOKEN) return res.status(500).json({ ok: false, error: 'INSTAGRAM_ACCESS_TOKEN is not set' });
+    if (!process.env.INSTAGRAM_ACCESS_TOKEN) return res.status(200).json({ ok: false, note: 'INSTAGRAM_ACCESS_TOKEN is not set yet' });
 
-    const query = new URL(req.url, 'http://localhost').searchParams;
     if (query.get('check')) return res.status(200).json({ ok: true, ...(await check()) });
 
-    if (!process.env.INSTAGRAM_USER_ID) return res.status(500).json({ ok: false, error: 'INSTAGRAM_USER_ID is not set' });
+    if (!process.env.INSTAGRAM_USER_ID) return res.status(200).json({ ok: false, note: 'INSTAGRAM_USER_ID is not set yet' });
     const live = process.env.REELS_POSTING === 'on';
     const now = Date.now();
     const log = [];
