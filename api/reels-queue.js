@@ -5,7 +5,11 @@
 // check signatures, not make them.
 //
 // POST /api/reels-queue   body: JSON { action, ts, ... }   header: x-signature (base64 Ed25519)
-//   upload-token { id }    one-hour token to upload reels/videos/<id>.mp4 straight to Blob
+//
+// Video uploads use Blob's presigned flow (the store is linked by OIDC, so there is
+// no read-write token): the Mac's SDK posts a "generate presigned url" event here
+// with header x-reels-auth = base64url({ts, pathname}).signature, and gets back a
+// one-hour URL that can only write that one file.
 //   add { id, item }       put a reel in the queue (status "queued")
 //   list                   the queue, newest revision of each reel
 //   cancel { id }          cancel a reel that hasn't started posting
@@ -48,11 +52,46 @@ function cleanItem(item) {
     };
 }
 
+async function presign(req, res, key) {
+    const [claimB64, sig] = String(req.headers['x-reels-auth']).split('.');
+    let claim;
+    try {
+        if (!crypto.verify(null, Buffer.from(claimB64), key, Buffer.from(sig || '', 'base64url'))) throw 0;
+        claim = JSON.parse(Buffer.from(claimB64, 'base64url').toString('utf8'));
+    } catch { return res.status(401).json({ ok: false, error: 'bad signature' }); }
+    if (!(Math.abs(Date.now() - Number(claim.ts)) < MAX_SKEW_MS)) return res.status(401).json({ ok: false, error: 'request too old; check the Mac clock' });
+    if (!/^reels\/videos\/[\w-]{6,64}\.mp4$/.test(claim.pathname || '')) return res.status(400).json({ ok: false, error: 'bad pathname' });
+    let body = req.body;
+    if (typeof body === 'string' || Buffer.isBuffer(body)) body = JSON.parse(String(body));
+    else if (!body) body = JSON.parse(await readBody(req));
+    if (!body || body.type !== 'blob.generate-presigned-url' || !body.payload || body.payload.pathname !== claim.pathname) {
+        return res.status(400).json({ ok: false, error: 'only uploads of the signed file are allowed' });
+    }
+    try {
+        const { handleUploadPresigned } = require('@vercel/blob/client');
+        const { issueSignedToken } = require('@vercel/blob');
+        const limits = { allowedContentTypes: ['video/mp4'], maximumSizeInBytes: 300 * 1024 * 1024 };
+        const out = await handleUploadPresigned({
+            body,
+            request: req,
+            getSignedToken: async (pathname) => ({
+                token: await issueSignedToken({ pathname, operations: ['put'], validUntil: Date.now() + 60 * 60 * 1000, ...limits }),
+                urlOptions: { ...limits, addRandomSuffix: false, allowOverwrite: false },
+            }),
+        });
+        return res.status(200).json(out);
+    } catch (e) {
+        return res.status(400).json({ ok: false, error: e.message });
+    }
+}
+
 module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'POST only' });
     const key = publicKey();
     if (!key) return res.status(200).json({ ok: false, note: 'REELS_MAC_KEY is not set yet' });
+
+    if (req.headers['x-reels-auth']) return presign(req, res, key);
 
     const raw = await readBody(req);
     let sigOk = false;
@@ -63,18 +102,6 @@ module.exports = async (req, res) => {
     if (!(Math.abs(Date.now() - Number(body.ts)) < MAX_SKEW_MS)) return res.status(401).json({ ok: false, error: 'request too old; check the Mac clock' });
 
     try {
-        if (body.action === 'upload-token') {
-            if (!ID.test(body.id || '')) throw new Error('bad id');
-            const { generateClientTokenFromReadWriteToken } = require('@vercel/blob/client');
-            const token = await generateClientTokenFromReadWriteToken({
-                pathname: `reels/videos/${body.id}.mp4`,
-                allowedContentTypes: ['video/mp4'],
-                maximumSizeInBytes: 300 * 1024 * 1024,
-                addRandomSuffix: true,
-                validUntil: Date.now() + 60 * 60 * 1000,
-            });
-            return res.status(200).json({ ok: true, token, pathname: `reels/videos/${body.id}.mp4` });
-        }
         if (body.action === 'add') {
             if (!ID.test(body.id || '')) throw new Error('bad id');
             const existing = (await cron._loadQueue()).find((e) => e.item.id === body.id);
