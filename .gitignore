@@ -7,3 +7,6 @@ Photo Gallery/
 
 # Large video — host externally (YouTube/Vimeo)
 Videos/Ranch Main Video.mp4
+
+# Dependencies
+node_modules/

@@ -1,0 +1,8 @@
+{
+  "name": "ranch105-website",
+  "private": true,
+  "description": "Ranch 105 static site with Vercel functions in api/",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}
