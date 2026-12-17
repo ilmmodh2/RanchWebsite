@@ -4,7 +4,9 @@
 // under reels/. Every 10 minutes Vercel calls this function, which:
 //   1. finds reels whose time has come and asks Instagram to fetch the video,
 //   2. on a later run, once Instagram has processed it, publishes it,
-//   3. deletes the uploaded video once it is live (the record is kept).
+//   3. deletes the uploaded video once it is live (the record is kept),
+//   4. collects each posted reel's stats every 6 hours for 30 days, keeping
+//      snapshots at 1 day and 7 days so reels can be compared fairly.
 //
 // GET /api/reels-cron            run the queue (Vercel Cron calls this)
 // GET /api/reels-cron?check=1    show which Instagram account the token reaches
@@ -23,6 +25,10 @@ const API_BASE = (process.env.INSTAGRAM_API_BASE || 'https://graph.facebook.com/
 const QUEUE_PREFIX = 'reels/queue/';
 const MAX_ATTEMPTS = 3;
 const PROCESSING_TIMEOUT_MS = 2 * 60 * 60 * 1000; // give up on a video Instagram hasn't processed in 2 hours
+const HOUR = 60 * 60 * 1000;
+const STATS_EVERY_MS = 6 * HOUR;
+const STATS_FOR_MS = 30 * 24 * HOUR;
+const INSIGHT_METRICS = ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'ig_reels_avg_watch_time'];
 
 // --- storage (Vercel Blob). Each update writes a new file, so reads never hit a stale CDN copy.
 let store = {
@@ -157,6 +163,38 @@ async function step(entry, now, live, log) {
     }
 }
 
+// --- stats for posted reels
+async function collectStats(entry, now, log) {
+    const it = entry.item;
+    if (it.status !== 'posted' || !it.mediaId) return;
+    const posted = new Date(it.postedAt).getTime();
+    const m = it.metrics || {};
+    if (now - posted > STATS_FOR_MS && m.day7) return;
+    if (m.at && now - new Date(m.at).getTime() < STATS_EVERY_MS) return;
+
+    const snap = { at: new Date(now).toISOString(), ageHours: Math.round((now - posted) / HOUR) };
+    try {
+        const basic = await ig('GET', `/${it.mediaId}`, { fields: 'like_count,comments_count' });
+        snap.likes = basic.like_count;
+        snap.comments = basic.comments_count;
+    } catch (e) { snap.error = e.message; }
+    let insightsError = null;
+    try {
+        const ins = await ig('GET', `/${it.mediaId}/insights`, { metric: INSIGHT_METRICS.join(',') });
+        for (const row of ins.data || []) {
+            const v = row.values && row.values[0] ? row.values[0].value : row.total_value && row.total_value.value;
+            if (typeof v === 'number') snap[row.name === 'saved' ? 'saves' : row.name] = v;
+        }
+    } catch (e) { insightsError = e.message; }
+
+    const next = { ...m, ...snap, insightsError };
+    if (!m.day1 && snap.ageHours >= 24) next.day1 = { ...snap };
+    if (!m.day7 && snap.ageHours >= 24 * 7) next.day7 = { ...snap };
+    delete next.day1?.day1; delete next.day7?.day7;
+    await saveItem(entry, { metrics: next });
+    log.push(`stats ${it.id}: ${snap.views ?? '?'} views, ${snap.likes ?? '?'} likes`);
+}
+
 async function fail(entry, e, log) {
     const attempts = (entry.item.attempts || 0) + 1;
     const giveUp = attempts >= MAX_ATTEMPTS;
@@ -176,6 +214,11 @@ async function check() {
     } catch (e) { out.accountsError = e.message; }
     if (process.env.INSTAGRAM_USER_ID) {
         try { out.configuredAccount = await ig('GET', `/${process.env.INSTAGRAM_USER_ID}`, { fields: 'id,username' }); } catch (e) { out.configuredAccountError = e.message; }
+        // stats permission: account-level insights need the same permission as reel stats
+        try {
+            await ig('GET', `/${process.env.INSTAGRAM_USER_ID}/insights`, { metric: 'reach', period: 'day' });
+            out.statsPermission = 'ok';
+        } catch (e) { out.statsPermission = 'missing: ' + e.message; }
     }
     return out;
 }
@@ -201,6 +244,7 @@ module.exports = async (req, res) => {
         const entries = await loadQueue();
         entries.sort((a, b) => String(a.item.postAt).localeCompare(String(b.item.postAt)));
         for (const entry of entries) await step(entry, now, live, log);
+        for (const entry of entries) await collectStats(entry, now, log).catch((e) => log.push(`stats ${entry.item.id} failed: ${e.message}`));
         const counts = {};
         for (const e of entries) counts[e.item.status] = (counts[e.item.status] || 0) + 1;
         console.log('reels-cron', live ? 'live' : 'dry-run', JSON.stringify(counts), log.join(' | '));
