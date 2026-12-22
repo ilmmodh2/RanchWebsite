@@ -273,3 +273,4 @@ module.exports._loadQueue = () => loadQueue();
 module.exports._saveItem = (entry, changes) => saveItem(entry, changes);
 module.exports._deleteBlobs = (urls) => store.del(urls);
 module.exports._store = () => store;
+module.exports._ig = (method, path, params) => ig(method, path, params);

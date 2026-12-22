@@ -540,6 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
         new FormData(bookingForm).forEach(function (value, key) { payload[key] = value; });
         payload.checkIn = formatDateISO(checkInDate);
         payload.checkOut = formatDateISO(checkOutDate);
+        try { payload.utm = JSON.parse(sessionStorage.getItem('r105_utm') || 'null'); } catch (e) { payload.utm = null; }
 
         if (turnstileSiteKey && !payload['cf-turnstile-response']) {
             resetSubmit();

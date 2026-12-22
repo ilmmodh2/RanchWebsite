@@ -14,6 +14,11 @@
 //   list                   the queue, newest revision of each reel
 //   cancel { id }          cancel a reel that hasn't started posting
 //   selftest               write, read, presign and fetch a tiny private file, then delete it
+// Read-only data for the content agency on the Mac (the Instagram token never leaves Vercel):
+//   media { limit, after }  our own posts with their public counts and Reel insights
+//   account { since, until }  account insights per day (reach, profile views, website clicks, follower growth)
+//   discover { username }   a public Business/Creator account via Instagram's Business Discovery API
+//   leads { since }         anonymous booking-inquiry records written by api/booking.js
 const crypto = require('crypto');
 const cron = require('./reels-cron.js');
 
@@ -140,6 +145,56 @@ module.exports = async (req, res) => {
             const stray = (await cron._store().list('reels/videos/')).map((b) => b.url).filter((u) => !used.has(u));
             await cron._deleteBlobs(stray);
             return res.status(200).json({ ok: true, deleted: stray.length });
+        }
+        if (body.action === 'media') {
+            const uid = process.env.INSTAGRAM_USER_ID;
+            const params = { fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count', limit: String(Math.min(Number(body.limit) || 25, 50)) };
+            if (body.after) params.after = String(body.after);
+            const page = await cron._ig('GET', `/${uid}/media`, params);
+            const items = [];
+            for (const m of page.data || []) {
+                const metrics = m.media_product_type === 'REELS'
+                    ? ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time']
+                    : ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions', 'profile_visits', 'follows'];
+                let insights = null, insightsError = null;
+                try {
+                    const r = await cron._ig('GET', `/${m.id}/insights`, { metric: metrics.join(',') });
+                    insights = Object.fromEntries((r.data || []).map((x) => [x.name, x.values && x.values[0] ? x.values[0].value : x.total_value && x.total_value.value]));
+                } catch (e) { insightsError = e.message; }
+                items.push({ ...m, insights, insightsError });
+            }
+            return res.status(200).json({ ok: true, items, after: page.paging && page.paging.cursors && page.paging.next ? page.paging.cursors.after : null });
+        }
+        if (body.action === 'account') {
+            const uid = process.env.INSTAGRAM_USER_ID;
+            const since = Math.floor(new Date(body.since || Date.now() - 7 * 864e5).getTime() / 1000);
+            const until = Math.floor(new Date(body.until || Date.now()).getTime() / 1000);
+            const out = {}, errors = {};
+            for (const metric of ['reach', 'profile_views', 'website_clicks', 'follows_and_unfollows', 'accounts_engaged']) {
+                try {
+                    const r = await cron._ig('GET', `/${uid}/insights`, { metric, period: 'day', metric_type: 'total_value', since: String(since), until: String(until) });
+                    out[metric] = (r.data && r.data[0] && r.data[0].total_value) || null;
+                } catch (e) { errors[metric] = e.message; }
+            }
+            let profile = null;
+            try { profile = await cron._ig('GET', `/${uid}`, { fields: 'username,followers_count,media_count' }); } catch (e) { errors.profile = e.message; }
+            return res.status(200).json({ ok: true, since: body.since, until: body.until, totals: out, profile, errors });
+        }
+        if (body.action === 'discover') {
+            const username = String(body.username || '').replace(/^@/, '');
+            if (!/^[A-Za-z0-9._]{1,30}$/.test(username)) throw new Error('bad username');
+            const uid = process.env.INSTAGRAM_USER_ID;
+            const fields = `business_discovery.username(${username}){username,name,biography,website,followers_count,media_count,media.limit(${Math.min(Number(body.limit) || 12, 25)}){id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count}}`;
+            const r = await cron._ig('GET', `/${uid}`, { fields });
+            return res.status(200).json({ ok: true, account: r.business_discovery || null });
+        }
+        if (body.action === 'leads') {
+            const st = cron._store();
+            const since = String(body.since || '');
+            const blobs = (await st.list('leads/')).filter((b) => !since || b.pathname.slice(6, 16) >= since.slice(0, 10));
+            const items = [];
+            for (const b of blobs.slice(-500)) { try { items.push(await st.readJson(b.url)); } catch { /* skip unreadable */ } }
+            return res.status(200).json({ ok: true, items });
         }
         return res.status(400).json({ ok: false, error: 'unknown action' });
     } catch (e) {

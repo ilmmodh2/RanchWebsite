@@ -7,6 +7,17 @@
    enters once, two dealt moments: word-highlight and picture-develops,
    a hover layer that answers the pointer). Nothing runs under reduced motion.
    ============================================ */
+
+/* Remember where this visit came from (first UTM tags only), so a booking
+   inquiry can say "Instagram bio link" without storing anything personal. */
+(function () {
+    try {
+        var q = new URLSearchParams(location.search), keep = {};
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) keep[k] = q.get(k).slice(0, 60); });
+        if (Object.keys(keep).length && !sessionStorage.getItem('r105_utm')) sessionStorage.setItem('r105_utm', JSON.stringify(keep));
+    } catch (e) { /* storage blocked: skip */ }
+})();
+
 (function () {
     // iPhone Safari won't paint a frame of a video that has never played, so a
     // scroll-scrubbed video stays blank. Play each one for an instant (it is muted

@@ -207,5 +207,22 @@ module.exports = async (req, res) => {
         console.error('Booking email failed:', err);
         return res.status(502).json({ ok: false, error: 'send-failed' });
     }
+    await recordLead(v, body).catch((e) => console.error('lead record failed:', e.message));
     return res.status(200).json({ ok: true });
 };
+
+// An anonymous record of each inquiry, so the reels agency can measure what
+// Instagram brings in. No name, email, phone, message or IP is stored.
+async function recordLead(v, body) {
+    if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.VERCEL) return;
+    const store = require('./reels-cron.js')._store();
+    const utm = {};
+    if (body.utm && typeof body.utm === 'object') {
+        for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) if (body.utm[k]) utm[k] = clean(body.utm[k], 60);
+    }
+    const referral = Object.keys(REFERRALS).find((k) => REFERRALS[k] === v.f.referral) || 'not-given';
+    const at = new Date().toISOString();
+    const id = at.slice(0, 10) + '-' + require('crypto').randomBytes(4).toString('hex');
+    const est = v.inDate && v.outDate ? Math.round(price(v.inDate, v.outDate).total) : null;
+    await store.writeJson(`leads/${id}.json`, { id, at, referral, utm, eventType: v.f.eventType, guests: v.f.guests, nights: v.nights, estimate: est });
+}
